@@ -1,6 +1,7 @@
 
 package com.traceguard.controller;
 
+import com.traceguard.exception.ApiNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.*;
@@ -15,6 +16,18 @@ public class GlobalExceptionHandler {
     private static final Logger logger =
             LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    // Return 404 when API is not found or does not belong to the user
+    @ExceptionHandler(ApiNotFoundException.class)
+    public ResponseEntity<Map<String, String>> notFound(
+            ApiNotFoundException ex) {
+
+        logger.warn("Resource not found: {}", ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", ex.getMessage()));
+    }
+
+    // Return 400 for invalid requests
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> badRequest(
             IllegalArgumentException ex) {
@@ -25,6 +38,7 @@ public class GlobalExceptionHandler {
                 .body(Map.of("error", ex.getMessage()));
     }
 
+    // Return 400 for validation errors
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> validation(
             MethodArgumentNotValidException ex) {
@@ -41,6 +55,7 @@ public class GlobalExceptionHandler {
                 .body(Map.of("error", message));
     }
 
+    // Return 500 for unexpected server errors
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> serverError(Exception ex) {
 
